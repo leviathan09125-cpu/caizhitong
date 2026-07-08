@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>财智通 — 理财知识学习</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['"Noto Sans SC"', 'system-ui', 'sans-serif'] },
+      colors: {
+        brand: {
+          50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 300: '#6ee7b7',
+          400: '#34d399', 500: '#10b981', 600: '#059669', 700: '#047857',
+          800: '#065f46', 900: '#064e3b',
+        },
+        accent: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+        surface: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155', 800: '#1e293b', 900: '#0f172a' }
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Noto Sans SC', system-ui, sans-serif; overscroll-behavior-y: none; }
+  
+  /* === 核心动画系统 === */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes slideInRight {
+    from { opacity: 0; transform: translateX(40px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-40px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes pageEnter {
+    from { opacity: 0; transform: translateY(20px) scale(0.98); filter: blur(4px); }
+    to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+  @keyframes pageExit {
+    from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    to   { opacity: 0; transform: translateY(-20px) scale(0.98); filter: blur(4px); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(16,185,129,0); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+  @keyframes check-pop {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+  @keyframes streak-flame {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.1); filter: brightness(1.3); }
+  }
+  @keyframes progress-fill {
+    from { width: 0%; }
+  }
+  @keyframes toast-slide {
+    from { transform: translateY(100px) scale(0.9); opacity: 0; }
+    to   { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  @keyframes toast-hide {
+    from { transform: translateY(0) scale(1); opacity: 1; }
+    to   { transform: translateY(100px) scale(0.9); opacity: 0; }
+  }
+  @keyframes ripple {
+    to { transform: scale(4); opacity: 0; }
+  }
+  
+  .anim-fade-in-up { animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .anim-fade-in { animation: fadeIn 0.4s ease forwards; }
+  .anim-slide-right { animation: slideInRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .anim-slide-left { animation: slideInLeft 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .anim-scale-in { animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .anim-page-enter { animation: pageEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .anim-page-exit { animation: pageExit 0.3s ease forwards; pointer-events: none; }
+  .anim-float { animation: float 5s ease-in-out infinite; }
+  .anim-pulse-glow { animation: pulse-glow 2s infinite; }
+  .anim-shimmer {
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+  }
+  .anim-streak { animation: streak-flame 1.5s ease-in-out infinite; }
+  .anim-check-pop { animation: check-pop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .anim-progress { animation: progress-fill 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  
+  .delay-1 { animation-delay: 0.08s; opacity: 0; }
+  .delay-2 { animation-delay: 0.16s; opacity: 0; }
+  .delay-3 { animation-delay: 0.24s; opacity: 0; }
+  .delay-4 { animation-delay: 0.32s; opacity: 0; }
+  .delay-5 { animation-delay: 0.40s; opacity: 0; }
+  .delay-6 { animation-delay: 0.48s; opacity: 0; }
+  
+  /* === 页面转场系统 === */
+  .page-container { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+  .page-container::-webkit-scrollbar { width: 4px; }
+  .page-container::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 4px; }
+  
+  /* === 交互组件 === */
+  .ripple-btn { position: relative; overflow: hidden; }
+  .ripple-btn::after {
+    content: ''; position: absolute; width: 100%; height: 100%; top: 0; left: 0;
+    pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,0.3) 10%, transparent 10.01%);
+    background-repeat: no-repeat; background-position: 50%; transform: scale(10); opacity: 0;
+    transition: transform 0.5s, opacity 0.5s;
+  }
+  .ripple-btn:active::after { transform: scale(0); opacity: 0.3; transition: 0s; }
+  
+  .card-hover {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .card-hover:hover, .card-hover:active {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 20px 40px -12px rgba(0,0,0,0.15);
+  }
+  
+  .quiz-option {
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+  }
+  .quiz-option:hover:not(.disabled) { transform: translateX(4px); border-color: #10b981; background: #ecfdf5; }
+  .quiz-option.selected-correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+  .quiz-option.selected-wrong { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+  .quiz-option.disabled { opacity: 0.6; pointer-events: none; }
+  
+  .progress-bar-fill {
+    transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    background: linear-gradient(90deg, #10b981, #34d399, #10b981);
+    background-size: 200% 100%;
+    animation: shimmer 3s infinite;
+  }
+  
+  .note-card {
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .note-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px -8px rgba(0,0,0,0.12); }
+  
+  .search-highlight { background: #fef3c7; padding: 0 2px; border-radius: 2px; }
+  
+  .confetti-piece {
+    position: fixed; width: 10px; height: 10px; pointer-events: none; z-index: 9999;
+    animation: confetti-fall 3s ease-out forwards;
+  }
+  
+  .toast-container {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 9999;
+  }
+  .toast {
+    animation: toast-slide 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .toast.hiding {
+    animation: toast-hide 0.3s ease forwards;
+  }
+  
+  .sidebar-item {
+    transition: all 0.2s ease;
+    position: relative;
+  }
+  .sidebar-item::before {
+    content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+    width: 3px; height: 0; background: #10b981; border-radius: 0 2px 2px 0;
+    transition: height 0.3s ease;
+  }
+  .sidebar-item.active::before { height: 60%; }
+  .sidebar-item.active { background: #ecfdf5; color: #059669; font-weight: 600; }
+  .sidebar-item:hover:not(.active) { background: #f1f5f9; }
+  
+  .level-badge {
+    transition: all 0.3s ease;
+  }
+  .level-badge:hover { transform: scale(1.1); }
+  
+  .streak-flame {
+    display: inline-block;
+    animation: streak-flame 1.5s ease-in-out infinite;
+  }
+  
+  .gradient-text {
+    background: linear-gradient(135deg, #059669, #d97706);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .glass {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  
+  .dark-glass {
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  
+  /* 笔记输入框 */
+  .note-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    border-color: #10b981;
+  }
+  
+  /* 搜索框 */
+  .search-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+  }
+  
+  /* 滚动触发动画 */
+  .scroll-reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .scroll-reveal.revealed {
+    opacity: 1; transform: translateY(0);
+  }
+  
+  /* 底部安全区 */
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  
+  /* 模态框 */
+  .modal-overlay {
+    transition: opacity 0.3s ease;
+  }
+  .modal-content {
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+  }
+  
+  /* 标签切换 */
+  .tab-indicator {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), width 0.3s ease;
+  }
+</style>
+</head>
+<body class="bg-surface-50 text-surface-800 antialiased">
+
+<!-- ==================== APP 容器 ==================== -->
+<div id="app" class="relative w-full h-screen overflow-hidden">
+
+  <!-- 顶部导航栏 -->
+  <header id="top-nav" class="fixed top-0 left-0 right-0 z-50 h-14 glass border-b border-surface-200/60 flex items-center justify-between px-4 transition-all duration-300">
+    <div class="flex items-center gap-3">
+      <button id="menu-toggle" onclick="toggleSidebar()" class="w-9 h-9 rounded-xl hover:bg-surface-100 flex items-center justify-center transition-colors md:hidden">
+        <svg class="w-5 h-5 text-surface-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-brand-500/30">财</div>
+        <span class="font-bold text-lg tracking-tight text-surface-900">财智通</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <!-- 搜索按钮 -->
+      <button onclick="openSearch()" class="w-9 h-9 rounded-xl hover:bg-surface-100 flex items-center justify-center transition-colors relative">
+        <svg class="w-5 h-5 text-surface-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      </button>
+      <!-- 打卡按钮 -->
+      <button onclick="doCheckin()" id="checkin-btn" class="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white px-3 py-1.5 rounded-full text-sm font-medium transition-all shadow-md shadow-brand-500/20 active:scale-95">
+        <span id="checkin-icon">🔥</span>
+        <span id="checkin-text">打卡</span>
+      </button>
+      <!-- 用户头像 -->
+      <div class="w-8 h-8 bg-gradient-to-br from-brand-400 to-brand-600 rounded-full flex items-center justify-center text-white text-xs font-bold shadow-md">
+        我
+      </div>
+    </div>
+  </header>
+
+  <!-- 侧边栏 -->
+  <aside id="sidebar" class="fixed top-14 left-0 bottom-0 w-64 bg-white border-r border-surface-200 z-40 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-out overflow-y-auto">
+    <div class="p-4 space-y-1">
+      <!-- 概览 -->
+      <div class="sidebar-item active rounded-xl px-3 py-2.5 flex items-center gap-3 cursor-pointer text-sm" onclick="navigateTo('overview')">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        <span>学习概览</span>
+      </div>
+      
+      <!-- 分隔线 -->
+      <div class="px-3 pt-4 pb-2">
+        <div class="text-xs font-semibold text-surface-400 uppercase tracking-wider">学习路径</div>
+      </div>
+      
+      <!-- L0 -->
+      <div class="sidebar-item rounded-xl px-3 py-2.5 cursor-pointer" onclick="navigateTo('level', 'L0')">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-white text-xs font-bold shrink-0">L0</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-medium">启蒙阶段</div>
+            <div class="text-xs text-surface-400">通胀与储蓄</div>
+          </div>
+          <div id="sidebar-progress-L0" class="text-xs font-bold text-brand-600">0%</div>
+        </div>
+      </div>
+      
+      <!-- L1 -->
+      <div class="sidebar-item rounded-xl px-3 py-2.5 cursor-pointer" onclick="navigateTo('level', 'L1')">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-brand-500 rounded-lg flex items-center justify-center text-white text-xs font-bold shrink-0">L1</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-medium">基础认知</div>
+            <div class="text-xs text-surface-400">利率与复利</div>
+          </div>
+          <div id="sidebar-progress-L1" class="text-xs font-bold text-brand-600">0%</div>
+        </div>
+      </div>
+      
+      <!-- L2 -->
+      <div class="sidebar-item rounded-xl px-3 py-2.5 cursor-pointer" onclick="navigateTo('level', 'L2')">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-brand-400 rounded-lg flex items-center justify-center text-white text-xs font-bold shrink-0">L2</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-medium">看图说话</div>
+            <div class="text-xs text-surface-400">K线与图表</div>
+          </div>
+          <div id="sidebar-progress-L2" class="text-xs font-bold text-brand-600">0%</div>
+        </div>
+      </div>
+      
+      <!-- L3 -->
+      <div class="sidebar-item rounded-xl px-3 py-2.5 cursor-pointer" onclick="navigateTo('level', 'L3')">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-accent-500 rounded-lg flex items-center justify-center text-white text-xs font-bold shrink-0">L3</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-medium">宏观指标</div>
+            <div class="text-xs text-surface-400">GDP / CPI / PMI</div>
+          </div>
+          <div id="sidebar-progress-L3" class="text-xs font-bold text-brand-600">0%</div>
+        </div>
+      </div>
+      
+      <!-- L4 -->
+      <div class="sidebar-item rounded-xl px-3 py-2.5 cursor-pointer" onclick="navigateTo('level', 'L4')">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-surface-600 rounded-lg flex items-center justify-center text-white text-xs font-bold shrink-0">L4</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-medium">工具科普</div>
+            <div class="text-xs text-surface-400">存款/债券/基金</div>
+          </div>
+          <div id="sidebar-progress-L4" class="text-xs font-bold text-brand-600">0%</div>
+        </div>
+      </div>
+      
+      <!-- L5 -->
+      <div class="sidebar-item rounded-xl px-3 py-2.5 cursor-pointer" onclick="navigateTo('level', 'L5')">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center text-white text-xs font-bold shrink-0">L5</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-medium">防坑指南</div>
+            <div class="text-xs text-surface-400">诈骗识别</div>
+          </div>
+          <div id="sidebar-progress-L5" class="text-xs font-bold text-brand-600">0%</div>
+        </div>
+      </div>
+      
+      <!-- 分隔线 -->
+      <div class="px-3 pt-4 pb-2">
+        <div class="text-xs font-semibold text-surface-400 uppercase tracking-wider">我的</div>
+      </div>
+      
+      <div class="sidebar-item rounded-xl px-3 py-2.5 flex items-center gap-3 cursor-pointer text-sm" onclick="navigateTo('notes')">
+        <svg class="w-5 h-5 text-surface-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        <span>我的笔记</span>
+        <span id="notes-count-badge" class="ml-auto bg-brand-100 text-brand-700 text-xs font-bold px-2 py-0.5 rounded-full hidden">0</span>
+      </div>
+      
+      <div class="sidebar-item rounded-xl px-3 py-2.5 flex items-center gap-3 cursor-pointer text-sm" onclick="navigateTo('checkin-history')">
+        <svg class="w-5 h-5 text-surface-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span>打卡记录</span>
+      </div>
+      
+      <!-- 合规声明 -->
+      <div class="mt-6 p-3 bg-surface-100 rounded-xl">
+        <div class="text-xs text-surface-500 leading-relaxed">
+          <strong class="text-surface-700">免责声明：</strong>本产品仅提供客观知识科普，不构成任何投资建议。不荐股、不预测、不碰资金。
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 侧边栏遮罩（移动端） -->
+  <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/30 z-30 hidden md:hidden opacity-0 transition-opacity duration-300"></div>
+
+  <!-- 主内容区域 -->
+  <main id="main-content" class="absolute top-14 left-0 right-0 bottom-0 md:left-64 overflow-hidden transition-all duration-300">
+    <div id="page-root" class="w-full h-full relative"></div>
+  </main>
+
+</div><!-- /app -->
+
+<!-- ==================== 搜索模态框 ==================== -->
+<div id="search-modal" class="fixed inset-0 z-[100] hidden">
+  <div class="modal-overlay absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeSearch()"></div>
+  <div class="modal-content absolute top-20 left-1/2 -translate-x-1/2 w-full max-w-lg mx-4 bg-white rounded-2xl shadow-2xl overflow-hidden" style="max-width: calc(100% - 32px);">
+    <div class="p-4 border-b border-surface-100">
+      <div class="flex items-center gap-3">
+        <svg class="w-5 h-5 text-surface-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input id="search-input" type="text" placeholder="搜索课程、知识点..." class="search-input flex-1 text-lg bg-transparent border-none" oninput="performSearch(this.value)">
+        <button onclick="closeSearch()" class="text-surface-400 hover:text-surface-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="search-results" class="max-h-[60vh] overflow-y-auto p-2">
+      <div class="text-center py-8 text-surface-400 text-sm">
+        输入关键词搜索课程、知识点、术语...
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast 容器 -->
+<div id="toast-container" class="toast-container"></div>
+
+<script>
+// ==================== 课程数据 ====================
+const COURSES = {
+  L0: {
+    title: '启蒙阶段', color: 'brand-600', bg: 'bg-brand-600', days: '3-5天',
+    desc: '建立最基本的财经认知框架',
+    lessons: [
+      {
+        id: 'L0-1', num: 1, title: '钱为什么会「变少」？', duration: '6分钟',
+        content: `
+          <p class="text-surface-700 leading-relaxed mb-4 text-base">你有没有发现，小时候一碗牛肉面只要 5 块钱，现在却要 15 块？你的工资好像涨了一些，但总觉得「不够花」？</p>
+          <p class="text-surface-700 leading-relaxed mb-4 text-base">这不是你的错觉，也不是你花钱大手大脚。这是一个经济学现象，叫做<span class="font-bold text-brand-600">「通货膨胀」</span>。</p>
+          <div class="bg-white rounded-xl p-5 border border-surface-200 my-6 shadow-sm">
+            <div class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-4">📊 一张图看懂：一碗面的价格变化</div>
+            <div class="flex items-end justify-around h-44 gap-3">
+              <div class="flex flex-col items-center gap-2 flex-1">
+                <div class="text-xs text-surface-500 font-medium">2015</div>
+                <div class="w-full bg-brand-200 rounded-t-lg flex items-end justify-center text-brand-700 font-bold text-sm pb-2" style="height: 35%">¥5</div>
+              </div>
+              <div class="flex flex-col items-center gap-2 flex-1">
+                <div class="text-xs text-surface-500 font-medium">2018</div>
+                <div class="w-full bg-brand-300 rounded-t-lg flex items-end justify-center text-brand-700 font-bold text-sm pb-2" style="height: 50%">¥8</div>
+              </div>
+              <div class="flex flex-col items-center gap-2 flex-1">
+                <div class="text-xs text-surface-500 font-medium">2021</div>
+                <div class="w-full bg-brand-400 rounded-t-lg flex items-end justify-center text-white font-bold text-sm pb-2" style="height: 65%">¥11</div>
+              </div>
+              <div class="flex flex-col items-center gap-2 flex-1">
+                <div class="text-xs text-surface-500 font-medium">2025</div>
+                <div class="w-full bg-brand-500 rounded-t-lg flex items-end justify-center text-white font-bold text-sm pb-2" style="height: 85%">¥15</div>
+              </div>
+            </div>
+            <div class="text-center text-sm text-surface-500 mt-3">同样的钱，能买到的东西越来越少了</div>
+          </div>
+          <div class="bg-brand-50 rounded-xl p-5 border border-brand-100 my-6">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-brand-200 rounded-lg flex items-center justify-center text-brand-700 text-lg shrink-0">💡</div>
+              <div>
+                <div class="font-bold text-surface-900 mb-1">核心概念</div>
+                <p class="text-surface-700 text-sm">简单来说，通胀就是<span class="font-bold">「钱没变少，但能买的东西变少了」</span>。如果你的钱只是躺在银行活期账户里，它的购买力就在被通胀悄悄侵蚀。</p>
+              </div>
+            </div>
+          </div>
+          <p class="text-surface-700 leading-relaxed mb-4 text-base">理解通胀，是理财的第一步。因为你需要知道：如果不做任何理财，你的钱实际上是在「贬值」的。</p>
+        `,
+        quiz: {
+          question: '关于通货膨胀，以下哪个说法是正确的？',
+          options: [
+            { text: '通胀意味着我的存款数字减少了', correct: false },
+            { text: '通胀意味着同样的钱能买的东西变少了', correct: true },
+            { text: '通胀只影响有钱人，不影响普通人', correct: false },
+            { text: '通胀是银行故意让钱变少的', correct: false }
+          ],
+          explain: '通货膨胀的核心是「购买力下降」——同样的钱，能买到的东西变少了。你的存款数字可能没变，甚至增加了，但能买到的东西却少了。'
+        }
+      },
+      {
+        id: 'L0-2', num: 2, title: '储蓄 vs 投资：基本区别', duration: '7分钟',
+        content: `
+          <p class="text-surface-700 leading-relaxed mb-4 text-base">很多人把「储蓄」和「投资」混为一谈，但它们是完全不同的两件事。</p>
+          <div class="grid sm:grid-cols-2 gap-4 my-6">
+            <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+              <div class="flex items-center gap-2 mb-3">
+                <div class="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center text-white text-lg">🏦</div>
+                <div class="font-bold text-surface-900 text-lg">储蓄</div>
+              </div>
+              <ul class="space-y-2 text-sm text-surface-700">
+                <li class="flex items-start gap-2"><span class="text-blue-500 mt-0.5">•</span>本金安全，几乎不会亏</li>
+                <li class="flex items-start gap-2"><span class="text-blue-500 mt-0.5">•</span>收益很低（活期0.3%，定期2-3%）</li>
+                <li class="flex items-start gap-2"><span class="text-blue-500 mt-0.5">•</span>适合：应急资金、短期目标</li>
+                <li class="flex items-start gap-2"><span class="text-blue-500 mt-0.5">•</span>跑不赢通胀，长期贬值</li>
+              </ul>
+            </div>
+            <div class="bg-amber-50 rounded-xl p-5 border border-amber-100">
+              <div class="flex items-center gap-2 mb-3">
+                <div class="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center text-white text-lg">📈</div>
+                <div class="font-bold text-surface-900 text-lg">投资</div>
+              </div>
+              <ul class="space-y-2 text-sm text-surface-700">
+                <li class="flex items-start gap-2"><span class="text-amber-500 mt-0.5">•</span>本金有风险，可能亏损</li>
+                <li class="flex items-start gap-2"><span class="text-amber-500 mt-0.5">•</span>收益可能更高（也可能更低）</li>
+                <li class="flex items-start gap-2"><span class="text-amber-500 mt-0.5">•</span>适合：长期目标、闲钱</li>
+                <li class="flex items-start gap-2"><span class="text-amber-500 mt-0.5">•</span>可能跑赢通胀，保值增值</li>
+              </ul>
+            </div>
+          </div>
+          <div class="bg-surface-100 rounded-xl p-5 my-6">
+            <div class="text-sm font-bold text-surface-900 mb-3">🎯 一句话总结</div>
+            <div class="bg-white rounded-lg p-4 text-center">
+              <p class="text-lg font-medium text-surface-800">储蓄 = 存钱（安全但慢）</p>
+              <p class="text-lg font-medium text-surface-800 mt-2">投资 = 让钱工作（有风险但可能更快）</p>
+            </div>
+          </div>
+          <p class="text-surface-700 leading-relaxed text-base">下节课，我们来聊聊「利率与复利」——为什么爱因斯坦说复利是「世界第八大奇迹」？</p>
+        `,
+        quiz: {
+          question: '关于储蓄和投资，以下说法正确的是？',
+          options: [
+            { text: '储蓄和投资是一回事，没有区别', correct: false },
+            { text: '储蓄本金安全但收益低，投资有风险但可能收益更高', correct: true },
+            { text: '投资一定比储蓄好，应该把所有钱都拿去投资', correct: false },
+            { text: '储蓄能跑赢通胀，长期不会贬值', correct: false }
+          ],
+          explain: '储蓄和投资各有用途。储蓄适合应急资金和短期目标，本金安全；投资适合长期闲钱，有风险但可能获得更高回报。两者都需要，关键是合理分配。'
+        }
+      }
+    ]
+  },
+  L1: {
+    title: '基础认知', color: 'brand-500', bg: 'bg-brand-500', days: '3-5天',
+    desc: '理解金钱的时间价值',
+    lessons: [
+      {
+        id: 'L1-1', num: 3, title: '利率与复利：第八奇迹', duration: '8分钟',
+        content: `
+          <p class="text-surface-700 leading-relaxed mb-4 text-base">爱因斯坦 allegedly 说过：「复利是世界第八大奇迹。」虽然这句话的真实性有争议，但复利的威力是真实的。</p>
+          <div class="bg-white rounded-xl p-5 border border-surface-200 my-6 shadow-sm">
+            <div class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-4">📊 每月存 200 元，年化 5%，20 年后</div>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-surface-50 rounded-lg p-4 text-center">
+                <div class="text-xs text-surface-500 mb-2">单利（只算本金）</div>
+                <div class="text-3xl font-black text-surface-400">¥48,000</div>
+                <div class="text-xs text-surface-400 mt-1">200 × 12 × 20 = 48,000</div>
+              </div>
+              <div class="bg-brand-50 rounded-lg p-4 text-center border border-brand-200">
+                <div class="text-xs text-brand-600 mb-2">复利（利滚利）</div>
+                <div class="text-3xl font-black text-brand-600">¥82,000+</div>
+                <div class="text-xs text-brand-500 mt-1">多赚 70%+！</div>
+              </div>
+            </div>
+            <div class="text-center text-sm text-surface-500 mt-4">同样的本金，复利多赚 70%+。时间越长，差距越大。</div>
+          </div>
+          <div class="bg-brand-50 rounded-xl p-5 border border-brand-100 my-6">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-brand-200 rounded-lg flex items-center justify-center text-brand-700 text-lg shrink-0">💡</div>
+              <div>
+                <div class="font-bold text-surface-900 mb-1">复利公式</div>
+                <div class="bg-white rounded-lg p-3 font-mono text-sm text-surface-700">最终金额 = 本金 × (1 + 利率)^时间</div>
+                <p class="text-surface-600 text-sm mt-2">关键是<span class="font-bold">「时间」</span>。越早开始，哪怕金额很小，时间也会帮你做大部分工作。</p>
+              </div>
+            </div>
+          </div>
+          <div class="bg-red-50 rounded-xl p-5 border border-red-100 my-6">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-red-200 rounded-lg flex items-center justify-center text-red-700 text-lg shrink-0">⚠️</div>
+              <div>
+                <div class="font-bold text-surface-900 mb-1">重要提醒</div>
+                <p class="text-surface-700 text-sm">任何承诺「稳赚不赔」的复利产品，都是陷阱。<span class="font-bold">收益永远与风险成正比。</span></p>
+              </div>
+            </div>
+          </div>
+        `,
+        quiz: {
+          question: '关于复利，以下哪个说法是正确的？',
+          options: [
+            { text: '复利的关键是找到最高的收益率', correct: false },
+            { text: '复利的关键是时间，越早开始越好', correct: true },
+            { text: '复利只适用于大额存款', correct: false },
+            { text: '复利产品都是稳赚不赔的', correct: false }
+          ],
+          explain: '复利的关键是时间。同样的收益率，时间越长，复利效应越惊人。每月存200元，20年复利比单利多赚70%以上。'
+        }
+      },
+      {
+        id: 'L1-2', num: 4, title: '风险与收益的对应关系', duration: '7分钟',
+        content: `
+          <p class="text-surface-700 leading-relaxed mb-4 text-base">「高收益、低风险」是金融市场上最常见的谎言。理解风险和收益的关系，是理财的必修课。</p>
+          <div class="bg-white rounded-xl p-5 border border-surface-200 my-6 shadow-sm">
+            <div class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-4">📊 风险-收益坐标图</div>
+            <div class="relative h-48 bg-surface-50 rounded-lg p-4">
+              <div class="absolute bottom-4 left-4 right-4 h-0.5 bg-surface-300"></div>
+              <div class="absolute bottom-4 left-4 top-4 w-0.5 bg-surface-300"></div>
+              <div class="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs text-surface-500">风险 →</div>
+              <div class="absolute left-1 top-1/2 -translate-y-1/2 -rotate-90 text-xs text-surface-500">收益 ↑</div>
+              <div class="absolute bottom-8 left-8 bg-blue-100 px-2 py-1 rounded text-xs font-medium text-blue-700">活期存款</div>
+              <div class="absolute bottom-16 left-16 bg-green-100 px-2 py-1 rounded text-xs font-medium text-green-700">定期存款</div>
+              <div class="absolute bottom-24 left-28 bg-amber-100 px-2 py-1 rounded text-xs font-medium text-amber-700">债券</div>
+              <div class="absolute bottom-32 left-40 bg-orange-100 px-2 py-1 rounded text-xs font-medium text-orange-700">基金</div>
+              <div class="absolute bottom-40 left-52 bg-red-100 px-2 py-1 rounded text-xs font-medium text-red-700">股票</div>
+              <svg class="absolute bottom-4 left-4 right-4 top-4" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M5,95 Q20,80 35,70 T65,45 T95,10" stroke="#10b981" stroke-width="1.5" fill="none" stroke-dasharray="4 2"/>
+              </svg>
+            </div>
+            <div class="text-center text-sm text-surface-500 mt-3">收益越高，风险越大。没有例外。</div>
+          </div>
+          <div class="bg-surface-100 rounded-xl p-5 my-6">
+            <div class="text-sm font-bold text-surface-900 mb-3">🎯 核心法则</div>
+            <div class="bg-white rounded-lg p-4">
+              <p class="text-center text-lg font-bold text-surface-800">收益 = 风险补偿</p>
+              <p class="text-center text-sm text-surface-600 mt-2">你承担了多少风险，才配获得多少额外收益</p>
+            </div>
+          </div>
+          <div class="bg-red-50 rounded-xl p-5 border border-red-100 my-6">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-red-200 rounded-lg flex items-center justify-center text-red-700 text-lg shrink-0">🚫</div>
+              <div>
+                <div class="font-bold text-surface-900 mb-1">识别陷阱</div>
+                <p class="text-surface-700 text-sm">任何承诺「高收益、零风险」的产品，要么是骗局，要么是你没看懂风险。</p>
+              </div>
+            </div>
+          </div>
+        `,
+        quiz: {
+          question: '关于风险和收益的关系，以下说法正确的是？',
+          options: [
+            { text: '高收益零风险的产品是存在的，只是很难找到', correct: false },
+            { text: '收益是对承担风险的补偿，两者永远成正比', correct: true },
+            { text: '银行存款没有风险，所以收益最高', correct: false },
+            { text: '股票风险大，所以一定比债券收益高', correct: false }
+          ],
+          explain: '收益和风险永远成正比。高收益是对高风险的补偿。任何承诺「高收益零风险」的产品都是骗局。'
+        }
+      }
+    ]
+  },
+  L2: {
+    title: '看图说话', color: 'brand-400', bg: 'bg-brand-400', days: '5-7天',
+    desc: '学会读懂财经图表',
+    lessons: [
+      {
+        id: 'L2-1', num: 5, title: 'K线：开/收/高/低', duration: '7分钟',
+        content: `
+          <p class="text-surface-700 leading-relaxed mb-4 text-base">打开股票软件，满屏的红绿柱子让人头大。其实每一根柱子，都在讲一个最简单的故事：今天发生了什么。</p>
+          <div class="bg-white rounded-xl p-5 border border-surface-200 my-6 shadow-sm">
+            <div class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-4">📊 一根K线的四个价格</div>
+            <div class="flex justify-center gap-12">
+              <div class="flex flex-col items-center">
+                <div class="w-16 h-20 bg-red-500 rounded-sm relative">
+                  <div class="absolute -top-4 left-1/2 -translate-x-1/2 w-0.5 h-4 bg-red-500"></div>
+                  <div class="absolute -bottom-4 left-1/2 -translate-x-1/2 w-0.5 h-4 bg-red-500"></div>
+                  <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs text-red-600 font-medium whitespace-nowrap">最高价</div>
+                  <div class="absolute top-1 left-full ml-2 text-xs text-red-600 font-medium">收盘价</div>
+                  <div class="absolute bottom-1 left-full ml-2 text-xs text-red-600 font-medium">开盘价</div>
+                  <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 text-xs text-red-600 font-medium whitespace-nowrap">最低价</div>
+                </div>
+                <div class="text-sm text-red-600 font-bold mt-8">阳线（红/涨）</div>
+                <div class="text-xs text-surface-500">收盘 > 开盘</div>
+              </div>
+              <div class="flex flex-col items-center">
+                <div class="w-16 h-20 bg-green-600 rounded-sm relative">
+                  <div class="absolute -top-4 left-1/2 -translate-x-1/2 w-0.5 h-4 bg-green-600"></div>
+                  <div class="absolute -bottom-4 left-1/2 -translate-x-1/2 w-0.5 h-4 bg-green-600"></div>
+                  <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs text-green-700 font-medium whitespace-nowrap">最高价</div>
+                  <div class="absolute top-1 right-full mr-2 text-xs text-green-700 font-medium text-right">开盘价</div>
+                  <div class="absolute bottom-1 right-full mr-2 text-xs text-green-700 font-medium text-right">收盘价</div>
+                  <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 text-xs text-green-700 font-medium whitespace-nowrap">最低价</div>
+                </div>
+                <div class="text-sm text-green-700 font-bold mt-8">阴线（绿/跌）</div>
+                <div class="text-xs text-surface-500">收盘 < 开盘</div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-brand-50 rounded-xl p-5 border border-brand-100 my-6">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-brand-200 rounded-lg flex items-center justify-center text-brand-700 text-lg shrink-0">💡</div>
+              <div>
+                <div class="font-bold text-surface-900 mb-1">核心原则</div>
+                <p class="text-surface-700 text-sm">K线只记录「已经发生了的价格变化」，<span class="font-bold">不预测明天</span>。看懂K线，就像看懂温度计——你知道现在温度是多少，但温度计不会告诉你明天冷不冷。</p>
+              </div>
+            </div>
+          </div>
+        `,
+        quiz: {
+          question: '关于K线，以下说法正确的是？',
+          options: [
+            { text: 'K线可以准确预测明天股票的涨跌', correct: false },
+            { text: '红色K线表示当天收盘价高于开盘价', correct: true },
+            { text: 'K线图只显示一个价格', correct: false },
+            { text: '绿色K线表示股票上涨', correct: false }
+          ],
+          explain: 'K线记录四个价格：开盘价、收盘价、最高价、最低价。红色（阳线）表示收盘价高于开盘价，绿色（阴线）表示收盘价低于开盘价。K线只记录历史，不预测未来。'
+        }
+      },
+      {
+        id: 'L2-2', num: 6, title: '均线与成交量', duration: '6分钟',
+        content: `
+          <p class="text-surface-700 leading-relaxed mb-4 text-base">除了K线，股票软件上还有两条常见的线：均线和成交量柱。它们分别代表什么？</p>
+          <div class="bg-white rounded-xl p-5 border border-surface-200 my-6 shadow-sm">
+            <div class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-4">📊 均线（MA）是什么</div>
+            <div class="bg-surface-50 rounded-lg p-4">
+              <div class="font-bold text-surface-900 mb-2">5日均线 = 过去5天收盘价的平均值</div>
+              <div class="font-bold text-surface-900 mb-2">20日均线 = 过去20天收盘价的平均值</div>
+              <div class="text-sm text-surface-600 mt-3">均线是「平滑后的价格走势」，帮你过滤掉单日波动的噪音，看清大趋势。</div>
+            </div>
+          </div>
+          <div class="bg-white rounded-xl p-5 border border-surface-200 my-6 shadow-sm">
+            <div class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-4">📊 成交量是什么</div>
+            <div class="bg-surface-50 rounded-lg p-4">
+              <div class="font-bold text-surface-900 mb-2">成交量 = 今天成交了多少股/手</div>
+              <div class="text-sm text-surface-600 mt-3">成交量反映「市场关注度」。大涨但成交量很小，可能是假涨；大跌但成交量很大，说明很多人在卖。</div>
+            </div>
+          </div>
+          <div class="bg-brand-50 rounded-xl p-5 border border-brand-100 my-6">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-brand-200 rounded-lg flex items-center justify-center text-brand-700 text-lg shrink-0">💡</div>
+              <div>
+                <div class="font-bold text-surface-900 mb-1">记住这个比喻</div>
+                <p class="text-surface-700 text-sm">K线 = 今天的天气<br>均线 = 最近一周的平均气温<br>成交量 = 今天有多少人出门</p>
+                <p class="text-surface-600 text-sm mt-2">三者结合，才能更全面地理解市场「今天发生了什么」。</p>
+              </div>
+            </div>
+          </div>
+        `,
+        quiz: {
+          question: '关于均线和成交量，以下说法正确的是？',
+          options: [
+            { text: '均线可以预测未来股价走势', correct: false },
+            { text: '成交量越大，说明股票一定涨得越好', correct: false },
+            { text: '均线是过去一段时间价格的平均值，帮助看清趋势', correct: true },
+            { text: '成交量只反映买入的人数', correct: false }
+          ],
+          explain: '均线是过去N天收盘价的平均值，用来平滑单日波动、看清趋势。成交量反映成交活跃度，不直接决定涨跌方向。两者都只描述历史，不预测未来。'
+        }
+      },
+      {
+        id: 'L2-3', num: 7, title: '指数：上证 / 沪深300', duration: '6分钟',
+        content: `
+          <p class="text-surface-700 leading-relaxed mb-4 text-base">新闻里常说「上证指数涨了」「沪深300跌了」，这些「指数」到底是什么？</p>
+          <div class="bg-white rounded-xl p-5 border border-surface-200 my-6 shadow-sm">
+            <div class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-4">📊 指数的本质</div>
+            <div class="bg-surface-50 rounded-lg p-4">
+              <div class="font-bold text-surface-900 mb-2">指数 = 一篮子股票的「平均成绩」</div>
+              <div class="text-sm text-surface-600 mt-3">就像班级平均分能反映全班整体水平，指数反映的是「一群股票」的整体表现。</div>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4 my-6">
+            <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+              <div class="font-bold text-surface-900 mb-2">上证指数</div>
+              <ul class="space-y-1.5 text-sm text-surface-700">
+                <li>• 上海证券交易所的股票</li>
+                <li>• 包含大银行、大国企</li>
+                <li>• 常被称作「大盘」</li>
+                <li>• 反映上海市场整体</li>
+              </ul>
+            </div>
+            <div class="bg-amber-50 rounded-xl p-5 border border-amber-100">
+              <div class="font-bold text-surface-900 mb-2">沪深300</div>
+              <ul class="space-y-1.5 text-sm text-surface-700">
+                <li>• 上海+深圳各选150只</li>
+                <li>• 规模大、流动性好</li>
+                <li>• 代表A股核心资产</li>
+                <li>• 常被基金作为基准</li>
+              </ul>
+            </div>
+          </div>
+          <div class="bg-brand-50 rounded-xl p-5 border border-brand-100 my-6">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-brand-200 rounded-lg flex items-center justify-center text-brand-700 text-lg shrink-0">💡</div>
+              <div>
+                <div class="font-bold text-surface-900 mb-1">为什么看指数？</div>
+                <p class="text-surface-700 text-sm">指数让你一眼看清「市场整体」的表现，而不是被单只股票的涨跌误导。就像看班级平均分，比只看一个学生的成绩更能反映整体水平。</p>
+              </div>
+            </div>
+          </div>
+        `,
+        quiz: {
+          question: '关于股票指数，以下说法正确的是？',
+          options: [
+            { text: '指数就是某一只特定股票的价格', correct: false },
+            { text: '指数是一篮子股票的平均表现，反映市场整体', correct: true },
+            { text: '上证指数包含所有中国公司的股票', correct: false },
+            { text: '沪深300只包含深圳市场的股票', correct: false }
+          ],
+          explain: '指数是一篮子股票的加权平均值，用来反映市场整体或某个板块的表现。上证指数是上海市场的代表，沪深300是A股核心资产的代表。'
+        }
+      }
+    ]
+  },
+  L3: {
+    title: '宏观指标', color: 'accent-500', bg: 'bg-accent-500', days: '3-5天',
+    desc: '读懂经济新闻里的缩写',
+    lessons: [
+      {
+        id: 'L3-1', num: 8, title: 'GDP / CPI / PMI 怎么读', duration: '8分钟',
+        content: `
+          <p class="text-surface-700 leading-relaxed mb-4 text-base">新闻里满是 GDP、CPI、PMI 这些缩写，它们到底是什么意思？和你的钱包有什么关系？</p>
+          <div class="space-y-4 my-6">
+            <div class="bg-white rounded-xl p-5 border border-surface-200 shadow-sm">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center text-white font-bold">GDP</div>
+                <div>
+                  <div class="font-bold text-surface-900">国内生产总值</div>
+                  <div class="text-xs text-surface-500">Gross Domestic Product</div>
+                </div>
+              </div>
+              <p class="text-sm text-surface-700">一个国家一年内生产的所有商品和服务的总价值。GDP增长快，说明经济在扩张；GDP增长慢甚至下降，说明经济在收缩。</p>
+              <div class="mt-3 bg-blue-50 rounded-lg p-3 text-sm text-blue-800">💡 通俗理解：GDP就是「全国一年赚了多少钱」</div>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-surface-200 shadow-sm">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center text-white font-bold">CPI</div>
+                <div>
+                  <div class="font-bold text-surface-900">消费者价格指数</div>
+                  <div class="text-xs text-surface-500">Consumer Price Index</div>
+                </div>
+              </div>
+              <p class="text-sm text-surface-700">一篮子常见商品（食品、衣服、交通等）的价格变化。CPI上涨 = 通胀 = 你的钱能买的东西变少了。</p>
+              <div class="mt-3 bg-amber-50 rounded-lg p-3 text-sm text-amber-800">💡 通俗理解：CPI就是「生活成本涨了多少」</div>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-surface-200 shadow-sm">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center text-white font-bold">PMI</div>
+                <div>
+                  <div class="font-bold text-surface-900">采购经理人指数</div>
+                  <div class="text-xs text-surface-500">Purchasing Managers' Index</div>
+                </div>
+              </div>
+              <p class="text-sm text-surface-700">调查企业采购经理的景气度。50是荣枯线：>50经济扩张，<50经济收缩。是经济的「领先指标」。</p>
+              <div class="mt-3 bg-purple-50 rounded-lg p-3 text-sm text-purple-800">💡 通俗理解：PMI就是「企业老板们觉得生意好不好」</div>
+            </div>
+          </div>
+        `,
+        quiz: {
+          question: '关于宏观指标，以下说法正确的是？',
+          options: [
+            { text: 'CPI上涨意味着我的工资增加了', correct: false },
+            { text: 'GDP是国内生产总值，反映经济整体规模', correct: true },
+            { text: 'PMI高于50表示经济在收缩', correct: false },
+            { text: 'CPI下降对消费者是好事，没有任何负面影响', correct: false }
+          ],
+          explain: 'GDP是国内生产总值，反映经济整体规模。CPI是消费者价格指数，上涨意味着通胀/生活成本上升。PMI>50表示经济扩张，<50表示收缩。'
+        }
+      },
+      {
+        id: 'L3-2', num: 9, title: '利率、汇率对普通人的影响', duration: '7分钟',
+        content: `
+          <p class="text-surface-700 leading-relaxed mb-4 text-base">央行降息了、人民币升值了……这些新闻和你的日常生活到底有什么关系？</p>
+          <div class="grid sm:grid-cols-2 gap-4 my-6">
+            <div class="bg-white rounded-xl p-5 border border-surface-200 shadow-sm">
+              <div class="flex items-center gap-2 mb-3">
+                <div class="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center text-white text-lg">📉</div>
+                <div class="font-bold text-surface-900">利率下降</div>
+              </div>
+              <ul class="space-y-2 text-sm text-surface-700">
+                <li class="flex items-start gap-2"><span class="text-blue-500">→</span>存款利息变少</li>
+                <li class="flex items-start gap-2"><span class="text-blue-500">→</span>房贷月供减少</li>
+                <li class="flex items-start gap-2"><span class="text-blue-500">→</span>企业贷款成本降低</li>
+                <li class="flex items-start gap-2"><span class="text-blue-500">→</span>可能刺激消费和投资</li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-surface-200 shadow-sm">
+              <div class="flex items-center gap-2 mb-3">
+                <div class="w-10 h-10 bg-red-500 rounded-xl flex items-center justify-center text-white text-lg">📈</div>
+                <div class="font-bold text-surface-900">利率上升</div>
+              </div>
+              <ul class="space-y-2 text-sm text-surface-700">
+                <li class="flex items-start gap-2"><span class="text-red-500">→</span>存款利息变多</li>
+                <li class="flex items-start gap-2"><span class="text-red-500">→</span>房贷月供增加</li>
+                <li class="flex items-start gap-2"><span class="text-red-500">→</span>企业贷款成本上升</li>
+                <li class="flex items-start gap-2"><span class="text-red-500">→</span>可能抑制消费和投资</li>
+              </ul>
+            </div>
+          </div>
+          <div class="bg-white rounded-xl p-5 border border-surface-200 my-6 shadow-sm">
+            <div class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-3">💱 汇率变化的影响</div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div class="bg-green-50 rounded-lg p-3">
+                <div class="font-bold text-green-800 text-sm mb-1">人民币升值</div>
+                <div class="text-xs text-green-700">出国旅游更便宜、进口商品更便宜、留学成本降低</div>
+              </div>
+              <div class="bg-red-50 rounded-lg p-3">
+                <div class="font-bold text-red-800 text-sm mb-1">人民币贬值</div>
+                <div class="text-xs text-red-700">出口商品更便宜（利好出口企业）、进口商品更贵</div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-brand-50 rounded-xl p-5 border border-brand-100 my-6">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-brand-200 rounded-lg flex items-center justify-center text-brand-700 text-lg shrink-0">💡</div>
+              <div>
+                <div class="font-bold text-surface-900 mb-1">一句话总结</div>
+                <p class="text-surface-700 text-sm">利率影响你的「借贷成本」和「存款收益」，汇率影响你的「海外购买力」和「进口商品价格」。两者都是央行调节经济的工具。</p>
+              </div>
+            </div>
+          </div>
+        `,
+        quiz: {
+          question: '关于利率和汇率，以下说法正确的是？',
+          options: [
+            { text: '利率下降时，房贷月供一定会增加', correct: false },
+            { text: '人民币升值对出国旅游的人是好事', correct: true },
+            { text: '汇率变化只影响做外贸的企业，不影响普通人', correct: false },
+            { text: '利率上升时，存款利息一定减少', correct: false }
+          ],
+          explain: '利率下降通常意味着房贷月供减少（浮动利率贷款）。人民币升值意味着同样的人民币能换更多外币，出国旅游更便宜。汇率变化影响所有消费者（进口商品价格、海外购买力等）。'
+        }
+      }
+    ]
+  },
+  L4: {
+    title: '工具科普', color: 'surface-600', bg: 'bg-surface-600', days: '5-7天',
+    desc: '认识常见理财工具',
+    lessons: [
+      {
+        id: 'L4-1', num: 10, title: '存款/债券/基金/股票分别是什么', duration: '10分钟',
+        content: `
+          <p class="text-surface-700 leading-relaxed mb-4 text-base">这是最重要的一课。客观认识四大理财工具，不吹不黑，只讲「这是什么」。</p>
+          <div class="space-y-4 my-6">
+            <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center text-white font-bold text-lg">🏦</div>
+                <div class="font-bold text-surface-900 text-lg">存款</div>
+                <span class="ml-auto bg-blue-100 text-blue-700 text-xs font-bold px-2 py-1 rounded-full">低风险</span>
+              </div>
+              <p class="text-sm text-surface-700 mb-2">把钱存进银行，银行付你利息。受存款保险保护（50万以内保本）。</p>
+              <div class="text-xs text-surface-500">收益率：活期0.3% / 定期2-3% | 适合：应急资金、保守型投资者</div>
+            </div>
+            <div class="bg-green-50 rounded-xl p-5 border border-green-100">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center text-white font-bold text-lg">📜</div>
+                <div class="font-bold text-surface-900 text-lg">债券</div>
+                <span class="ml-auto bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded-full">中低风险</span>
+              </div>
+              <p class="text-sm text-surface-700 mb-2">你借钱给政府或企业，他们定期付你利息，到期还本金。比存款风险略高，收益也略高。</p>
+              <div class="text-xs text-surface-500">收益率：3-5% | 适合：稳健型投资者、追求稳定现金流</div>
+            </div>
+            <div class="bg-amber-50 rounded-xl p-5 border border-amber-100">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center text-white font-bold text-lg">🎯</div>
+                <div class="font-bold text-surface-900 text-lg">基金</div>
+                <span class="ml-auto bg-amber-100 text-amber-700 text-xs font-bold px-2 py-1 rounded-full">中风险</span>
+              </div>
+              <p class="text-sm text-surface-700 mb-2">把钱交给专业机构，由基金经理帮你投资股票、债券等。分散投资，降低单只股票的风险。</p>
+              <div class="text-xs text-surface-500">收益率：不确定，历史平均5-10% | 适合：没时间研究、想分散投资的普通人</div>
+            </div>
+            <div class="bg-red-50 rounded-xl p-5 border border-red-100">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 bg-red-500 rounded-xl flex items-center justify-center text-white font-bold text-lg">📈</div>
+                <div class="font-bold text-surface-900 text-lg">股票</div>
+                <span class="ml-auto bg-red-100 text-red-700 text-xs font-bold px-2 py-1 rounded-full">高风险</span>
+              </div>
+              <p class="text-sm text-surface-700 mb-2">买一家公司的股份，成为股东。公司赚钱你可能分红，股价上涨你可能获利。但公司亏损、股价下跌，你也会亏钱。</p>
+              <div class="text-xs text-surface-500">收益率：不确定，可能很高也可能亏损 | 适合：能承受波动、有研究时间的投资者</div>
+            </div>
+          </div>
+          <div class="bg-surface-100 rounded-xl p-5 my-6">
+            <div class="text-sm font-bold text-surface-900 mb-3">🎯 风险-收益排序</div>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 bg-blue-200 rounded-lg py-2 text-center text-xs font-bold text-blue-800">存款</div>
+              <div class="text-surface-400">→</div>
+              <div class="flex-1 bg-green-200 rounded-lg py-2 text-center text-xs font-bold text-green-800">债券</div>
+              <div class="text-surface-400">→</div>
+              <div class="flex-1 bg-amber-200 rounded-lg py-2 text-center text-xs font-bold text-amber-800">基金</div>
+              <div class="text-surface-400">→</div>
+              <div class="flex-1 bg-red-200 rounded-lg py-2 text-center text-xs font-bold text-red-800">股票</div>
+            </div>
+            <div class="flex justify-between mt-2 text-xs text-surface-500">
+              <span>低风险低收益</span>
+              <span>高风险高收益</span>
+            </div>
+          </div>
+        `,
+        quiz: {
+          question: '关于四大理财工具，以下说法正确的是？',
+          options: [
+            { text: '股票一定比存款好，应该把所有钱都买股票', correct: false },
+            { text: '基金是由专业机构帮你分散投资，适合普通人', correct: true },
+            { text: '债券和存款没有区别，都是保本保息的', correct: false },
+            { text: '存款受存款保险保护，所以收益最高', correct: false }
+          ],
+          explain: '基金由专业基金经理管理，通过投资多只股票/债券来分散风险，适合没有时间和专业知识研究个股的普通人。四种工具各有适用场景，关键是根据自己的风险承受能力合理配置。'
+        }
+      },
+      {
+        id: 'L4-2', num: 11, title: '财经新闻术语翻译表', duration: '6分钟',
+        content: `
+          <p class="text-surface-700 leading-relaxed mb-4 text-base">财经新闻里有很多专业术语，看懂它们，你就不会被「黑话」唬住了。</p>
+          <div class="bg-white rounded-xl border border-surface-200 overflow-hidden my-6 shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead class="bg-surface-50">
+                  <tr>
+                    <th class="px-4 py-3 text-left text-xs font-bold text-surface-500 uppercase">术语</th>
+                    <th class="px-4 py-3 text-left text-xs font-bold text-surface-500 uppercase">通俗解释</th>
+                    <th class="px-4 py-3 text-left text-xs font-bold text-surface-500 uppercase">例子</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-surface-100">
+                  <tr class="hover:bg-surface-50"><td class="px-4 py-3 font-bold text-surface-900">牛市</td><td class="px-4 py-3 text-surface-700">市场整体上涨，投资者情绪乐观</td><td class="px-4 py-3 text-surface-500">「2020年是美股牛市」</td></tr>
+                  <tr class="hover:bg-surface-50"><td class="px-4 py-3 font-bold text-surface-900">熊市</td><td class="px-4 py-3 text-surface-700">市场整体下跌，投资者情绪悲观</td><td class="px-4 py-3 text-surface-500">「2008年是金融危机熊市」</td></tr>
+                  <tr class="hover:bg-surface-50"><td class="px-4 py-3 font-bold text-surface-900">量化宽松</td><td class="px-4 py-3 text-surface-700">央行印钱买债券，向市场放水</td><td class="px-4 py-3 text-surface-500">「美联储开启量化宽松」</td></tr>
+                  <tr class="hover:bg-surface-50"><td class="px-4 py-3 font-bold text-surface-900">IPO</td><td class="px-4 py-3 text-surface-700">公司第一次向公众卖股票</td><td class="px-4 py-3 text-surface-500">「XX公司IPO上市」</td></tr>
+                  <tr class="hover:bg-surface-50"><td class="px-4 py-3 font-bold text-surface-900">市盈率(PE)</td><td class="px-4 py-3 text-surface-700">股价÷每股收益，衡量贵不贵</td><td class="px-4 py-3 text-surface-500">「茅台PE 30倍」</td></tr>
+                  <tr class="hover:bg-surface-50"><td class="px-4 py-3 font-bold text-surface-900">熔断</td><td class="px-4 py-3 text-surface-700">跌太猛，交易所暂停交易冷静</td><td class="px-4 py-3 text-surface-500">「美股触发熔断机制」</td></tr>
+                  <tr class="hover:bg-surface-50"><td class="px-4 py-3 font-bold text-surface-900">做空</td><td class="px-4 py-3 text-surface-700">先借股票卖出，跌了再买回来还</td><td class="px-4 py-3 text-surface-500">「对冲基金做空XX」</td></tr>
+                  <tr class="hover:bg-surface-50"><td class="px-4 py-3 font-bold text-surface-900">杠杆</td><td class="px-4 py-3 text-surface-700">借钱投资，放大收益也放大亏损</td><td class="px-4 py-3 text-surface-500">「加杠杆炒股」</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="bg-brand-50 rounded-xl p-5 border border-brand-100 my-6">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-brand-200 rounded-lg flex items-center justify-center text-brand-700 text-lg shrink-0">💡</div>
+              <div>
+                <div class="font-bold text-surface-900 mb-1">学习建议</div>
+                <p class="text-surface-700 text-sm">遇到不懂的术语，先查定义，再理解「它想表达什么」，最后判断「这和我有什么关系」。不要被术语吓倒，它们只是「包装过的常识」。</p>
+              </div>
+            </div>
+          </div>
+        `,
+        quiz: {
+          question: '关于财经术语，以下说法正确的是？',
+          options: [
+            { text: '牛市是指市场整体下跌', correct: false },
+            { text: '市盈率(PE)是衡量股票贵不贵的一个指标', correct: true },
+            { text: '做空就是买入股票等待上涨', correct: false },
+            { text: '熔断是交易所庆祝大涨的机制', correct: false }
+          ],
+          explain: '牛市是市场整体上涨，熊市是下跌。市盈率=股价/每股收益，用来衡量股票估值高低。做空是预期下跌而卖出借来的股票。熔断是防止暴跌的暂停交易机制。'
+        }
+      }
+    ]
+  },
+  L5: {
+    title: '防坑指南', color: 'red-500', bg: 'bg-red-500', days: '3-5天',
+    desc: '识别金融诈骗，守住本金',
+    lessons: [
+      {
+        id: 'L5-1', num: 12, title: '常见金融诈骗与认知误区', duration: '8分钟',
+        content: `
+          <p class="text-surface-700 leading-relaxed mb-4 text-base">理财的第一步不是赚钱，而是<strong class="text-red-600">不亏钱</strong>。识别骗局，比找到「好机会」更重要。</p>
+          <div class="space-y-4 my-6">
+            <div class="bg-red-50 rounded-xl p-5 border border-red-100">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 bg-red-500 rounded-xl flex items-center justify-center text-white font-bold text-lg">🚫</div>
+                <div class="font-bold text-surface-900 text-lg">骗局一：「稳赚不赔」</div>
+              </div>
+              <p class="text-sm text-surface-700 mb-2">任何承诺「稳赚不赔」「保本高收益」的产品，都是骗局。收益和风险永远成正比，没有例外。</p>
+              <div class="bg-white rounded-lg p-3 text-sm text-red-700 font-medium">记住：如果真有稳赚不赔的好事，对方为什么要告诉你？</div>
+            </div>
+            <div class="bg-red-50 rounded-xl p-5 border border-red-100">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 bg-red-500 rounded-xl flex items-center justify-center text-white font-bold text-lg">🚫</div>
+                <div class="font-bold text-surface-900 text-lg">骗局二：「拉人头返利」</div>
+              </div>
+              <p class="text-sm text-surface-700 mb-2">让你发展下线，下线交钱你拿提成。这是典型的传销模式，无论包装成什么「理财」「区块链」「元宇宙」。</p>
+              <div class="bg-white rounded-lg p-3 text-sm text-red-700 font-medium">记住：靠拉人头赚钱，不是投资，是传销。</div>
+            </div>
+            <div class="bg-red-50 rounded-xl p-5 border border-red-100">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 bg-red-500 rounded-xl flex items-center justify-center text-white font-bold text-lg">🚫</div>
+                <div class="font-bold text-surface-900 text-lg">骗局三：「内幕消息」</div>
+              </div>
+              <p class="text-sm text-surface-700 mb-2">「我有内部消息，这只股票要涨」「庄家要拉这只票」。真正的内幕交易是违法的，而且真知道内幕的人不会到处说。</p>
+              <div class="bg-white rounded-lg p-3 text-sm text-red-700 font-medium">记住：内幕消息要么是假的，要么说出来就是违法。</div>
+            </div>
+            <div class="bg-red-50 rounded-xl p-5 border border-red-100">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 bg-red-500 rounded-xl flex items-center justify-center text-white font-bold text-lg">🚫</div>
+                <div class="font-bold text-surface-900 text-lg">骗局四：「荐股群」</div>
+              </div>
+              <p class="text-sm text-surface-700 mb-2">微信群、QQ群里「老师」每天推荐股票，前期让你小赚，后期让你重仓接盘。群里90%的人是托。</p>
+              <div class="bg-white rounded-lg p-3 text-sm text-red-700 font-medium">记住：如果荐股真准，老师自己早就发财了，何必收你的会员费？</div>
+            </div>
+          </div>
+          <div class="bg-surface-100 rounded-xl p-5 my-6">
+            <div class="text-sm font-bold text-surface-900 mb-3">🛡️ 防骗清单</div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div class="bg-white rounded-lg p-3 flex items-start gap-2">
+                <span class="text-green-500 text-lg mt-0.5">✓</span>
+                <div class="text-sm text-surface-700">承诺「稳赚不赔」→ 骗局</div>
+              </div>
+              <div class="bg-white rounded-lg p-3 flex items-start gap-2">
+                <span class="text-green-500 text-lg mt-0.5">✓</span>
+                <div class="text-sm text-surface-700">收益高得离谱 → 骗局</div>
+              </div>
+              <div class="bg-white rounded-lg p-3 flex items-start gap-2">
+                <span class="text-green-500 text-lg mt-0.5">✓</span>
+                <div class="text-sm text-surface-700">需要拉人头 → 传销</div>
+              </div>
+              <div class="bg-white rounded-lg p-3 flex items-start gap-2">
+                <span class="text-green-500 text-lg mt-0.5">✓</span>
+                <div class="text-sm text-surface-700">催你赶紧 decision → 套路</div>
+              </div>
+              <div class="bg-white rounded-lg p-3 flex items-start gap-2">
+                <span class="text-green-500 text-lg mt-0.5">✓</span>
+                <div class="text-sm text-surface-700">看不懂产品 → 不要碰</div>
+              </div>
+              <div class="bg-white rounded-lg p-3 flex items-start gap-2">
+                <span class="text-green-500 text-lg mt-0.5">✓</span>
+                <div class="text-sm text-surface-700">对方比你急 → 必有诈</div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-brand-50 rounded-xl p-5 border border-brand-100 my-6">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-brand-200 rounded-lg flex items-center justify-center text-brand-700 text-lg shrink-0">💡</div>
+              <div>
+                <div class="font-bold text-surface-900 mb-1">最后一句话</div>
+                <p class="text-surface-700 text-sm font-medium">理财的第一原则不是「赚多少」，而是「先不亏」。看不懂的不碰，急催的不碰，承诺稳赚的不碰。守住本金，你就已经赢了一半。</p>
+              </div>
+            </div>
+          </div>
+        `,
+        quiz: {
+          question: '关于防骗，以下说法正确的是？',
+          options: [
+            { text: '荐股群里老师推荐的股票，跟着买一定能赚钱', correct: false },
+            { text: '承诺「稳赚不赔」的产品一定是骗局', correct: true },
+            { text: '拉人头返利的模式是一种创新的理财方式', correct: false },
+            { text: '内幕消息是合法的投资参考', correct: false }
+          ],
+          explain: '承诺「稳赚不赔」的产品一定是骗局，因为收益和风险永远成正比。拉人头返利是传销。内幕交易是违法的。荐股群大多是骗局，前期让你小赚，后期让你接盘。'
+        }
+      }
+    ]
+  }
+};
+
+// ==================== 状态管理 ====================
+const AppState = {
+  currentPage: 'overview',
+  currentLevel: null,
+  currentLesson: null,
+  notes: {}, // { lessonId: [{text, time}] }
+  quizResults: {}, // { lessonId: {correct, total} }
+  completedLessons: new Set(),
+  checkinHistory: [], // [{date, streak}]
+  streak: 0,
+  lastCheckin: null,
+  
+  init() {
+    this.loadFromStorage();
+    this.updateStreak();
+  },
+  
+  loadFromStorage() {
+    try {
+      const data = JSON.parse(localStorage.getItem('czt_data') || '{}');
+      this.notes = data.notes || {};
+      this.quizResults = data.quizResults || {};
+      this.completedLessons = new Set(data.completedLessons || []);
+      this.checkinHistory = data.checkinHistory || [];
+      this.streak = data.streak || 0;
+      this.lastCheckin = data.lastCheckin || null;
+    } catch(e) { console.warn('Storage load failed', e); }
+  },
+  
+  saveToStorage() {
+    try {
+      localStorage.setItem('czt_data', JSON.stringify({
+        notes: this.notes,
+        quizResults: this.quizResults,
+        completedLessons: Array.from(this.completedLessons),
+        checkinHistory: this.checkinHistory,
+        streak: this.streak,
+        lastCheckin: this.lastCheckin
+      }));
+    } catch(e) { console.warn('Storage save failed', e); }
+  },
+  
+  updateStreak() {
+    if (!this.lastCheckin) return;
+    const last = new Date(this.lastCheckin);
+    const today = new Date();
+    const diffDays = Math.floor((today - last) / (1000 * 60 * 60 * 24));
+    if (diffDays > 1) this.streak = 0;
+  },
+  
+  doCheckin() {
+    const today = new Date().toDateString();
+    if (this.lastCheckin === today) {
+      showToast('今天已经打卡啦！🔥', 'info');
+      return false;
+    }
+    
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    
+    if (this.lastCheckin === yesterday.toDateString()) {
+      this.streak++;
+    } else {
+      this.streak = 1;
+    }
+    
+    this.lastCheckin = today;
+    this.checkinHistory.push({ date: today, streak: this.streak });
+    this.saveToStorage();
+    
+    showToast(`打卡成功！连续 ${this.streak} 天 🔥`, 'success');
+    spawnConfetti();
+    updateCheckinUI();
+    return true;
+  },
+  
+  addNote(lessonId, text) {
+    if (!this.notes[lessonId]) this.notes[lessonId] = [];
+    this.notes[lessonId].push({ text, time: Date.now() });
+    this.saveToStorage();
+    updateNotesBadge();
+  },
+  
+  deleteNote(lessonId, index) {
+    if (this.notes[lessonId]) {
+      this.notes[lessonId].splice(index, 1);
+      if (this.notes[lessonId].length === 0) delete this.notes[lessonId];
+      this.saveToStorage();
+    }
+  },
+  
+  recordQuiz(lessonId, correct, total) {
+    this.quizResults[lessonId] = { correct, total };
+    if (correct === total) this.completedLessons.add(lessonId);
+    this.saveToStorage();
+  },
+  
+  getLevelProgress(level) {
+    const lessons = COURSES[level].lessons;
+    const completed = lessons.filter(l => this.completedLessons.has(l.id)).length;
+    return Math.round((completed / lessons.length) * 100);
+  },
+  
+  getTotalProgress() {
+    let total = 0, completed = 0;
+    Object.keys(COURSES).forEach(level => {
+      COURSES[level].lessons.forEach(l => {
+        total++;
+        if (this.completedLessons.has(l.id)) completed++;
+      });
+    });
+    return { total, completed, percent: total ? Math.round((completed / total) * 100) : 0 };
+  }
+};
+
+// ==================== 页面渲染 ====================
+function renderPage(page, param) {
+  const root = document.getElementById('page-root');
+  
+  // 退出动画
+  const oldPage = root.querySelector('.page-container');
+  if (oldPage) {
+    oldPage.classList.add('anim-page-exit');
+    setTimeout(() => {
+      root.innerHTML = '';
+      _renderNewPage(page, param);
+    }, 300);
+  } else {
+    _renderNewPage(page, param);
+  }
+  
+  AppState.currentPage = page;
+  AppState.currentLevel = param || null;
+  updateSidebarActive();
+}
+
+function _renderNewPage(page, param) {
+  const root = document.getElementById('page-root');
+  let html = '';
+  
+  switch(page) {
+    case 'overview': html = renderOverview(); break;
+    case 'level': html = renderLevel(param); break;
+    case 'lesson': html = renderLesson(param.level, param.lessonId); break;
+    case 'notes': html = renderNotes(); break;
+    case 'checkin-history': html = renderCheckinHistory(); break;
+    default: html = renderOverview();
+  }
+  
+  root.innerHTML = html;
+  
+  // 初始化滚动动画
+  setTimeout(() => {
+    document.querySelectorAll('.scroll-reveal').forEach(el => {
+      el.classList.add('revealed');
+    });
+  }, 50);
+  
+  // 移动端关闭侧边栏
+  if (window.innerWidth < 768) {
+    document.getElementById('sidebar').classList.add('-translate-x-full');
+    document.getElementById('sidebar-overlay').classList.add('hidden');
+  }
+}
+
+// ==================== 概览页 ====================
+function renderOverview() {
+  const progress = AppState.getTotalProgress();
+  const streak = AppState.streak;
+  
+  let levelsHtml = '';
+  Object.keys(COURSES).forEach((level, i) => {
+    const data = COURSES[level];
+    const pct = AppState.getLevelProgress(level);
+    const isLocked = i > 0 && AppState.getLevelProgress(Object.keys(COURSES)[i-1]) < 50;
+    const lockIcon = isLocked ? '<div class="absolute inset-0 bg-white/60 backdrop-blur-[2px] rounded-2xl flex items-center justify-center"><div class="bg-white rounded-full p-3 shadow-lg"><svg class="w-6 h-6 text-surface-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></div></div>' : '';
+    
+    levelsHtml += `
+      <div class="card-hover bg-white rounded-2xl border border-surface-200 p-5 relative cursor-pointer ${isLocked ? 'pointer-events-none' : ''}" onclick="navigateTo('level', '${level}')">
+        ${lockIcon}
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-14 h-14 ${data.bg} rounded-2xl flex items-center justify-center text-white font-black text-xl shadow-lg shadow-${data.color}/20">${level}</div>
+          <div class="flex-1">
+            <div class="font-bold text-surface-900 text-lg">${data.title}</div>
+            <div class="text-sm text-surface-500">${data.desc} · ${data.days}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-2xl font-black text-${data.color}">${pct}<span class="text-sm text-surface-400">%</span></div>
+          </div>
+        </div>
+        <div class="h-2 bg-surface-100 rounded-full overflow-hidden">
+          <div class="h-full ${data.bg} rounded-full transition-all duration-1000" style="width: ${pct}%"></div>
+        </div>
+        <div class="flex items-center justify-between mt-3">
+          <div class="text-xs text-surface-500">${data.lessons.length} 节课</div>
+          <div class="text-xs font-medium text-${data.color}">${isLocked ? '需完成上一阶段' : pct >= 100 ? '已完成 ✓' : pct > 0 ? '继续学习 →' : '开始学习 →'}</div>
+        </div>
+      </div>
+    `;
+  });
+  
+  return `
+    <div class="page-container bg-surface-50">
+      <div class="max-w-3xl mx-auto px-4 py-6 pb-24">
+        <!-- 欢迎卡片 -->
+        <div class="bg-gradient-to-br from-brand-600 to-brand-700 rounded-2xl p-6 text-white mb-6 anim-fade-in-up shadow-xl shadow-brand-500/20">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <div class="text-sm opacity-80 mb-1">欢迎回来</div>
+              <div class="text-2xl font-bold">今天继续学习吗？</div>
+            </div>
+            <div class="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur">
+              <span class="text-3xl">📚</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="flex-1">
+              <div class="text-xs opacity-70 mb-1">整体进度</div>
+              <div class="h-2 bg-white/20 rounded-full overflow-hidden">
+                <div class="h-full bg-white rounded-full anim-progress" style="width: ${progress.percent}%"></div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-2xl font-black">${progress.completed}<span class="text-sm opacity-70">/${progress.total}</span></div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 连续打卡 -->
+        <div class="bg-white rounded-2xl border border-surface-200 p-5 mb-6 anim-fade-in-up delay-1 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl streak-flame">🔥</span>
+              <div>
+                <div class="font-bold text-surface-900">连续打卡</div>
+                <div class="text-xs text-surface-500">坚持学习，养成习惯</div>
+              </div>
+            </div>
+            <div class="text-3xl font-black text-brand-600">${streak}<span class="text-sm text-surface-400 font-normal">天</span></div>
+          </div>
+          <div class="grid grid-cols-7 gap-2">
+            ${generateWeekCalendar()}
+          </div>
+        </div>
+        
+        <!-- 学习路径 -->
+        <div class="mb-4 anim-fade-in-up delay-2">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-bold text-xl text-surface-900">学习路径</h2>
+            <span class="text-sm text-surface-500">${progress.completed}/${progress.total} 已完成</span>
+          </div>
+          <div class="space-y-4">
+            ${levelsHtml}
+          </div>
+        </div>
+        
+        <!-- 今日推荐 -->
+        <div class="bg-white rounded-2xl border border-surface-200 p-5 mb-6 anim-fade-in-up delay-3 shadow-sm">
+          <div class="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-3">今日推荐</div>
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-brand-100 rounded-xl flex items-center justify-center text-brand-600 text-xl">💡</div>
+            <div class="flex-1">
+              <div class="font-bold text-surface-900">理财的第一原则</div>
+              <div class="text-sm text-surface-500">不是「赚多少」，而是「先不亏」</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function generateWeekCalendar() {
+  const days = ['日', '一', '二', '三', '四', '五', '六'];
+  const today = new Date();
+  let html = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toDateString();
+    const isToday = i === 0;
+    const hasCheckin = AppState.checkinHistory.some(c => c.date === dateStr);
+    
+    html += `
+      <div class="text-center">
+        <div class="text-xs text-surface-400 mb-1">${days[d.getDay()]}</div>
+        <div class="aspect-square rounded-xl flex items-center justify-center text-sm font-bold ${hasCheckin ? 'bg-brand-500 text-white shadow-md shadow-brand-500/30' : isToday ? 'bg-brand-100 text-brand-700 border-2 border-brand-300' : 'bg-surface-100 text-surface-400'}">
+          ${hasCheckin ? '✓' : d.getDate()}
+        </div>
+      </div>
+    `;
+  }
+  return html;
+}
+
+// ==================== 阶段页 ====================
+function renderLevel(level) {
+  const data = COURSES[level];
+  const pct = AppState.getLevelProgress(level);
+  
+  let lessonsHtml = '';
+  data.lessons.forEach((lesson, i) => {
+    const completed = AppState.completedLessons.has(lesson.id);
+    const quizResult = AppState.quizResults[lesson.id];
+    
+    lessonsHtml += `
+      <div class="card-hover bg-white rounded-2xl border border-surface-200 p-5 cursor-pointer anim-fade-in-up delay-${i+1}" onclick="navigateTo('lesson', {level:'${level}', lessonId:'${lesson.id}'})">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 ${completed ? 'bg-brand-500' : 'bg-surface-200'} rounded-xl flex items-center justify-center text-white font-bold text-lg shrink-0 ${completed ? 'anim-check-pop' : ''}">
+            ${completed ? '✓' : lesson.num}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <div class="font-bold text-surface-900">${lesson.title}</div>
+              ${completed ? '<span class="bg-brand-100 text-brand-700 text-xs font-bold px-2 py-0.5 rounded-full">已完成</span>' : ''}
+            </div>
+            <div class="text-sm text-surface-500 mb-2">预计 ${lesson.duration}</div>
+            ${quizResult ? `
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-1.5 bg-surface-100 rounded-full overflow-hidden">
+                  <div class="h-full ${quizResult.correct === quizResult.total ? 'bg-brand-500' : 'bg-amber-500'} rounded-full" style="width: ${(quizResult.correct/quizResult.total)*100}%"></div>
+                </div>
+                <span class="text-xs ${quizResult.correct === quizResult.total ? 'text-brand-600' : 'text-amber-600'} font-medium">${quizResult.correct}/${quizResult.total}</span>
+              </div>
+            ` : '<div class="text-xs text-surface-400">未开始</div>'}
+          </div>
+          <svg class="w-5 h-5 text-surface-300 mt-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+    `;
+  });
+  
+  return `
+    <div class="page-container bg-surface-50">
+      <div class="max-w-3xl mx-auto px-4 py-6 pb-24">
+        <!-- 阶段头部 -->
+        <div class="bg-white rounded-2xl border border-surface-200 p-6 mb-6 anim-fade-in-up shadow-sm">
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-16 h-14 ${data.bg} rounded-2xl flex items-center justify-center text-white font-black text-2xl shadow-lg shadow-${data.color}/20">${level}</div>
+            <div>
+              <div class="font-bold text-surface-900 text-xl">${data.title}</div>
+              <div class="text-sm text-surface-500">${data.desc} · ${data.days}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex-1 h-3 bg-surface-100 rounded-full overflow-hidden">
+              <div class="h-full ${data.bg} rounded-full transition-all duration-1000" style="width: ${pct}%"></div>
+            </div>
+            <div class="text-sm font-bold text-${data.color}">${pct}%</div>
+          </div>
+        </div>
+        
+        <!-- 课程列表 -->
+        <div class="space-y-3">
+          ${lessonsHtml}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== 课程详情页 ====================
+function renderLesson(level, lessonId) {
+  const levelData = COURSES[level];
+  const lesson = levelData.lessons.find(l => l.id === lessonId);
+  const notes = AppState.notes[lessonId] || [];
+  const completed = AppState.completedLessons.has(lessonId);
+  
+  // 找到上一课/下一课
+  const lessonIndex = levelData.lessons.findIndex(l => l.id === lessonId);
+  const prevLesson = lessonIndex > 0 ? levelData.lessons[lessonIndex - 1] : null;
+  const nextLesson = lessonIndex < levelData.lessons.length - 1 ? levelData.lessons[lessonIndex + 1] : null;
+  
+  // 找到下一个阶段的第一课
+  const levels = Object.keys(COURSES);
+  const levelIndex = levels.indexOf(level);
+  const nextLevelFirstLesson = levelIndex < levels.length - 1 ? COURSES[levels[levelIndex + 1]].lessons[0] : null;
+  
+  const actualNext = nextLesson || nextLevelFirstLesson;
+  
+  return `
+    <div class="page-container bg-surface-50">
+      <div class="max-w-3xl mx-auto px-4 py-6 pb-32">
+        <!-- 面包屑 -->
+        <div class="flex items-center gap-2 text-sm text-surface-500 mb-4 anim-fade-in-up">
+          <button onclick="navigateTo('overview')" class="hover:text-brand-600 transition-colors">概览</button>
+          <span>/</span>
+          <button onclick="navigateTo('level', '${level}')" class="hover:text-brand-600 transition-colors">${levelData.title}</button>
+          <span>/</span>
+          <span class="text-surface-900 font-medium">第${lesson.num}课</span>
+        </div>
+        
+        <!-- 课程头部 -->
+        <div class="bg-white rounded-2xl border border-surface-200 p-6 mb-4 anim-fade-in-up shadow-sm">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 ${levelData.bg} rounded-xl flex items-center justify-center text-white font-bold">${level}</div>
+            <div class="text-xs text-surface-500">第 ${lesson.num} 课 · 预计 ${lesson.duration}</div>
+          </div>
+          <h1 class="text-2xl font-bold text-surface-900 mb-2">${lesson.title}</h1>
+          ${completed ? '<div class="inline-flex items-center gap-1 bg-brand-100 text-brand-700 px-3 py-1 rounded-full text-sm font-medium"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>已完成</div>' : ''}
+        </div>
+        
+        <!-- 课程内容 -->
+        <div class="bg-white rounded-2xl border border-surface-200 p-6 mb-4 anim-fade-in-up delay-1 shadow-sm">
+          <div class="prose prose-slate max-w-none">
+            ${lesson.content}
+          </div>
+        </div>
+        
+        <!-- 自测题 -->
+        <div id="quiz-section" class="bg-white rounded-2xl border border-surface-200 p-6 mb-4 anim-fade-in-up delay-2 shadow-sm">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center text-amber-600 text-lg">📝</div>
+            <div class="font-bold text-surface-900 text-lg">课后自测</div>
+          </div>
+          <div class="text-surface-700 font-medium mb-4">${lesson.quiz.question}</div>
+          <div class="space-y-2" id="quiz-options">
+            ${lesson.quiz.options.map((opt, i) => `
+              <button class="quiz-option w-full text-left p-4 rounded-xl border border-surface-200 bg-surface-50 text-sm" onclick="selectQuizOption('${lessonId}', ${i}, ${opt.correct})">
+                <span class="font-bold text-surface-400 mr-2">${String.fromCharCode(65+i)}.</span>${opt.text}
+              </button>
+            `).join('')}
+          </div>
+          <div id="quiz-explain" class="hidden mt-4 p-4 rounded-xl bg-brand-50 border border-brand-100 text-sm text-surface-700"></div>
+        </div>
+        
+        <!-- 笔记区域 -->
+        <div class="bg-white rounded-2xl border border-surface-200 p-6 mb-4 anim-fade-in-up delay-3 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 text-lg">📝</div>
+              <div class="font-bold text-surface-900 text-lg">我的笔记</div>
+            </div>
+            <div class="text-xs text-surface-500">${notes.length} 条笔记</div>
+          </div>
+          
+          <div class="flex gap-2 mb-4">
+            <input type="text" id="note-input" placeholder="记录这节课的收获..." class="note-input flex-1 px-4 py-3 rounded-xl border border-surface-200 bg-surface-50 text-sm" onkeypress="if(event.key==='Enter')addNote('${lessonId}')">
+            <button onclick="addNote('${lessonId}')" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-3 rounded-xl font-medium text-sm transition-colors ripple-btn">添加</button>
+          </div>
+          
+          <div id="notes-list" class="space-y-3">
+            ${notes.length === 0 ? '<div class="text-center py-6 text-surface-400 text-sm">还没有笔记，添加一条吧～</div>' : notes.map((note, i) => `
+              <div class="note-card bg-surface-50 rounded-xl p-4 border border-surface-100">
+                <div class="text-sm text-surface-700 mb-2">${escapeHtml(note.text)}</div>
+                <div class="flex items-center justify-between">
+                  <div class="text-xs text-surface-400">${new Date(note.time).toLocaleString()}</div>
+                  <button onclick="deleteNote('${lessonId}', ${i})" class="text-surface-400 hover:text-red-500 transition-colors text-xs">删除</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        
+        <!-- 导航按钮 -->
+        <div class="flex gap-3 anim-fade-in-up delay-4">
+          ${prevLesson ? `
+            <button onclick="navigateTo('lesson', {level:'${level}', lessonId:'${prevLesson.id}'})" class="flex-1 bg-surface-100 hover:bg-surface-200 text-surface-700 py-3 rounded-xl font-medium text-sm transition-colors flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+              上一课
+            </button>
+          ` : '<div class="flex-1"></div>'}
+          ${actualNext ? `
+            <button onclick="navigateTo('lesson', {level:'${actualNext.id.startsWith(level) ? level : levels[levelIndex+1]}', lessonId:'${actualNext.id}'})" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white py-3 rounded-xl font-medium text-sm transition-colors flex items-center justify-center gap-2 ripple-btn">
+              下一课
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          ` : `
+            <button onclick="navigateTo('overview')" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white py-3 rounded-xl font-medium text-sm transition-colors flex items-center justify-center gap-2 ripple-btn">
+              完成学习
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            </button>
+          `}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== 笔记页 ====================
+function renderNotes() {
+  const allNotes = [];
+  Object.keys(AppState.notes).forEach(lessonId => {
+    AppState.notes[lessonId].forEach((note, index) => {
+      // 找到课程信息
+      let lessonInfo = null;
+      Object.keys(COURSES).forEach(level => {
+        const lesson = COURSES[level].lessons.find(l => l.id === lessonId);
+        if (lesson) lessonInfo = { ...lesson, level, levelTitle: COURSES[level].title };
+      });
+      allNotes.push({ ...note, lessonId, index, lessonInfo });
+    });
+  });
+  
+  allNotes.sort((a, b) => b.time - a.time);
+  
+  return `
+    <div class="page-container bg-surface-50">
+      <div class="max-w-3xl mx-auto px-4 py-6 pb-24">
+        <div class="flex items-center gap-3 mb-6 anim-fade-in-up">
+          <button onclick="navigateTo('overview')" class="w-9 h-9 rounded-xl hover:bg-surface-200 flex items-center justify-center transition-colors">
+            <svg class="w-5 h-5 text-surface-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <h1 class="font-bold text-xl text-surface-900">我的笔记</h1>
+          <span class="text-sm text-surface-500">${allNotes.length} 条</span>
+        </div>
+        
+        ${allNotes.length === 0 ? `
+          <div class="text-center py-20 anim-fade-in-up">
+            <div class="text-6xl mb-4">📝</div>
+            <div class="font-bold text-surface-900 mb-2">还没有笔记</div>
+            <div class="text-sm text-surface-500 mb-6">在学习课程时添加笔记，会在这里汇总</div>
+            <button onclick="navigateTo('overview')" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-medium text-sm transition-colors">去学习</button>
+          </div>
+        ` : `
+          <div class="space-y-3">
+            ${allNotes.map((note, i) => `
+              <div class="note-card bg-white rounded-2xl border border-surface-200 p-5 anim-fade-in-up delay-${Math.min(i+1, 5)}">
+                <div class="flex items-center gap-2 mb-3">
+                  <div class="w-6 h-6 bg-brand-100 rounded-lg flex items-center justify-center text-brand-600 text-xs font-bold">${note.lessonInfo.level}</div>
+                  <div class="text-sm font-medium text-surface-700">${note.lessonInfo.title}</div>
+                  <span class="ml-auto text-xs text-surface-400">${new Date(note.time).toLocaleString()}</span>
+                </div>
+                <div class="text-surface-800 mb-3">${escapeHtml(note.text)}</div>
+                <div class="flex items-center gap-2">
+                  <button onclick="navigateTo('lesson', {level:'${note.lessonInfo.level}', lessonId:'${note.lessonId}'})" class="text-sm text-brand-600 hover:text-brand-700 font-medium">查看课程 →</button>
+                  <button onclick="deleteNote('${note.lessonId}', ${note.index}); navigateTo('notes');" class="ml-auto text-sm text-surface-400 hover:text-red-500 transition-colors">删除</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+// ==================== 打卡记录页 ====================
+function renderCheckinHistory() {
+  const history = [...AppState.checkinHistory].reverse();
+  
+  return `
+    <div class="page-container bg-surface-50">
+      <div class="max-w-3xl mx-auto px-4 py-6 pb-24">
+        <div class="flex items-center gap-3 mb-6 anim-fade-in-up">
+          <button onclick="navigateTo('overview')" class="w-9 h-9 rounded-xl hover:bg-surface-200 flex items-center justify-center transition-colors">
+            <svg class="w-5 h-5 text-surface-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <h1 class="font-bold text-xl text-surface-900">打卡记录</h1>
+        </div>
+        
+        <div class="bg-white rounded-2xl border border-surface-200 p-6 mb-6 anim-fade-in-up shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="text-3xl streak-flame">🔥</span>
+              <div>
+                <div class="font-bold text-surface-900 text-lg">当前连续打卡</div>
+                <div class="text-sm text-surface-500">${AppState.streak} 天</div>
+              </div>
+            </div>
+            <div class="text-4xl font-black text-brand-600">${AppState.streak}</div>
+          </div>
+          <div class="h-2 bg-surface-100 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-brand-500 to-brand-400 rounded-full" style="width: ${Math.min(AppState.streak / 30 * 100, 100)}%"></div>
+          </div>
+          <div class="text-xs text-surface-400 mt-2">${AppState.streak >= 30 ? '太棒了！已达成30天目标 🎉' : `再坚持 ${30 - AppState.streak} 天达成 30 天目标`}</div>
+        </div>
+        
+        ${history.length === 0 ? `
+          <div class="text-center py-20 anim-fade-in-up">
+            <div class="text-6xl mb-4">📅</div>
+            <div class="font-bold text-surface-900 mb-2">还没有打卡记录</div>
+            <div class="text-sm text-surface-500 mb-6">每天学习后打卡，养成好习惯</div>
+            <button onclick="navigateTo('overview')" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-medium text-sm transition-colors">开始学习</button>
+          </div>
+        ` : `
+          <div class="space-y-3">
+            <div class="text-xs font-semibold text-surface-400 uppercase tracking-wider px-1 mb-2">历史记录</div>
+            ${history.map((record, i) => `
+              <div class="bg-white rounded-xl border border-surface-200 p-4 flex items-center gap-4 anim-fade-in-up delay-${Math.min(i+1, 5)}">
+                <div class="w-10 h-10 bg-brand-100 rounded-xl flex items-center justify-center text-brand-600 font-bold">${new Date(record.date).getDate()}</div>
+                <div class="flex-1">
+                  <div class="font-medium text-surface-900">${new Date(record.date).toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })}</div>
+                  <div class="text-xs text-surface-500">连续第 ${record.streak} 天</div>
+                </div>
+                <div class="flex items-center gap-1 text-amber-500">
+                  ${Array(Math.min(record.streak, 5)).fill('🔥').join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+// ==================== 交互功能 ====================
+function navigateTo(page, param) {
+  renderPage(page, param);
+}
+
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  const isOpen = !sidebar.classList.contains('-translate-x-full');
+  
+  if (isOpen) {
+    sidebar.classList.add('-translate-x-full');
+    overlay.classList.add('hidden');
+  } else {
+    sidebar.classList.remove('-translate-x-full');
+    overlay.classList.remove('hidden');
+  }
+}
+
+function updateSidebarActive() {
+  document.querySelectorAll('.sidebar-item').forEach(item => {
+    item.classList.remove('active');
+  });
+  
+  if (AppState.currentPage === 'overview') {
+    document.querySelector('.sidebar-item:first-child')?.classList.add('active');
+  } else if (AppState.currentPage === 'level' && AppState.currentLevel) {
+    // 找到对应的 level item
+    const items = document.querySelectorAll('.sidebar-item');
+    items.forEach(item => {
+      const onclick = item.getAttribute('onclick') || '';
+      if (onclick.includes(`'${AppState.currentLevel}'`)) item.classList.add('active');
+    });
+  } else if (AppState.currentPage === 'notes') {
+    const items = document.querySelectorAll('.sidebar-item');
+    items.forEach(item => {
+      if ((item.getAttribute('onclick') || '').includes('notes')) item.classList.add('active');
+    });
+  }
+  
+  // 更新进度显示
+  Object.keys(COURSES).forEach(level => {
+    const pct = AppState.getLevelProgress(level);
+    const el = document.getElementById(`sidebar-progress-${level}`);
+    if (el) el.textContent = pct + '%';
+  });
+}
+
+function updateSidebarProgress() {
+  Object.keys(COURSES).forEach(level => {
+    const pct = AppState.getLevelProgress(level);
+    const el = document.getElementById(`sidebar-progress-${level}`);
+    if (el) el.textContent = pct + '%';
+  });
+}
+
+function updateNotesBadge() {
+  let total = 0;
+  Object.values(AppState.notes).forEach(arr => total += arr.length);
+  const badge = document.getElementById('notes-count-badge');
+  if (badge) {
+    badge.textContent = total;
+    badge.classList.toggle('hidden', total === 0);
+  }
+}
+
+function updateCheckinUI() {
+  const btn = document.getElementById('checkin-btn');
+  const text = document.getElementById('checkin-text');
+  const icon = document.getElementById('checkin-icon');
+  
+  const today = new Date().toDateString();
+  if (AppState.lastCheckin === today) {
+    if (text) text.textContent = '已打卡';
+    if (btn) btn.classList.add('bg-brand-700');
+  }
+}
+
+function doCheckin() {
+  AppState.doCheckin();
+}
+
+// ==================== 自测功能 ====================
+function selectQuizOption(lessonId, optionIndex, isCorrect) {
+  const lesson = findLesson(lessonId);
+  const options = document.querySelectorAll('#quiz-options .quiz-option');
+  const explainDiv = document.getElementById('quiz-explain');
+  
+  options.forEach((btn, i) => {
+    btn.classList.add('disabled');
+    if (i === optionIndex) {
+      btn.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+    } else if (lesson.quiz.options[i].correct) {
+      btn.classList.add('selected-correct');
+    }
+  });
+  
+  const correct = lesson.quiz.options.filter(o => o.correct).length;
+  const selectedCorrect = isCorrect ? 1 : 0;
+  
+  AppState.recordQuiz(lessonId, selectedCorrect, correct);
+  
+  explainDiv.classList.remove('hidden');
+  explainDiv.innerHTML = `
+    <div class="flex items-start gap-2">
+      <span class="text-xl">${isCorrect ? '✅' : '❌'}</span>
+      <div>
+        <div class="font-bold mb-1">${isCorrect ? '回答正确！' : '回答错误'}</div>
+        <div>${lesson.quiz.explain}</div>
+      </div>
+    </div>
+  `;
+  
+  if (isCorrect) {
+    spawnConfetti();
+    showToast('回答正确！🎉', 'success');
+  } else {
+    showToast('再想想，答案已揭晓', 'info');
+  }
+  
+  updateSidebarProgress();
+}
+
+function findLesson(lessonId) {
+  for (const level of Object.keys(COURSES)) {
+    const lesson = COURSES[level].lessons.find(l => l.id === lessonId);
+    if (lesson) return lesson;
+  }
+  return null;
+}
+
+// ==================== 笔记功能 ====================
+function addNote(lessonId) {
+  const input = document.getElementById('note-input');
+  const text = input.value.trim();
+  if (!text) return;
+  
+  AppState.addNote(lessonId, text);
+  input.value = '';
+  
+  // 重新渲染笔记列表
+  const notes = AppState.notes[lessonId] || [];
+  const listDiv = document.getElementById('notes-list');
+  if (listDiv) {
+    listDiv.innerHTML = notes.map((note, i) => `
+      <div class="note-card bg-surface-50 rounded-xl p-4 border border-surface-100 anim-fade-in-up">
+        <div class="text-sm text-surface-700 mb-2">${escapeHtml(note.text)}</div>
+        <div class="flex items-center justify-between">
+          <div class="text-xs text-surface-400">${new Date(note.time).toLocaleString()}</div>
+          <button onclick="deleteNote('${lessonId}', ${i})" class="text-surface-400 hover:text-red-500 transition-colors text-xs">删除</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  updateNotesBadge();
+  showToast('笔记已保存', 'success');
+}
+
+function deleteNote(lessonId, index) {
+  AppState.deleteNote(lessonId, index);
+  updateNotesBadge();
+  showToast('笔记已删除', 'info');
+}
+
+// ==================== 搜索功能 ====================
+function openSearch() {
+  const modal = document.getElementById('search-modal');
+  modal.classList.remove('hidden');
+  document.getElementById('search-input').focus();
+  document.getElementById('search-input').value = '';
+  document.getElementById('search-results').innerHTML = '<div class="text-center py-8 text-surface-400 text-sm">输入关键词搜索课程、知识点、术语...</div>';
+}
+
+function closeSearch() {
+  document.getElementById('search-modal').classList.add('hidden');
+}
+
+function performSearch(query) {
+  if (!query.trim()) {
+    document.getElementById('search-results').innerHTML = '<div class="text-center py-8 text-surface-400 text-sm">输入关键词搜索课程、知识点、术语...</div>';
+    return;
+  }
+  
+  const results = [];
+  const q = query.toLowerCase();
+  
+  Object.keys(COURSES).forEach(level => {
+    COURSES[level].lessons.forEach(lesson => {
+      // 搜索标题
+      if (lesson.title.toLowerCase().includes(q)) {
+        results.push({ type: 'lesson', level, lesson, match: 'title' });
+      }
+      // 搜索内容（去除HTML标签）
+      const textContent = lesson.content.replace(/<[^>]+>/g, ' ').toLowerCase();
+      if (textContent.includes(q)) {
+        results.push({ type: 'lesson', level, lesson, match: 'content' });
+      }
+      // 搜索自测题
+      if (lesson.quiz.question.toLowerCase().includes(q)) {
+        results.push({ type: 'quiz', level, lesson, match: 'quiz' });
+      }
+      lesson.quiz.options.forEach(opt => {
+        if (opt.text.toLowerCase().includes(q)) {
+          results.push({ type: 'quiz', level, lesson, match: 'option' });
+        }
+      });
+    });
+  });
+  
+  // 去重
+  const unique = [];
+  const seen = new Set();
+  results.forEach(r => {
+    const key = r.type + r.lesson.id;
+    if (!seen.has(key)) {
+      seen.add(key);
+      unique.push(r);
+    }
+  });
+  
+  const resultsDiv = document.getElementById('search-results');
+  if (unique.length === 0) {
+    resultsDiv.innerHTML = '<div class="text-center py-8 text-surface-400 text-sm">没有找到相关内容</div>';
+    return;
+  }
+  
+  resultsDiv.innerHTML = unique.map(r => {
+    const levelData = COURSES[r.level];
+    const highlightText = (text) => {
+      const regex = new RegExp(`(${escapeRegExp(query)})`, 'gi');
+      return text.replace(regex, '<span class="search-highlight">$1</span>');
+    };
+    
+    let subtitle = '';
+    if (r.match === 'title') subtitle = '课程标题匹配';
+    else if (r.match === 'content') subtitle = '课程内容匹配';
+    else if (r.match === 'quiz') subtitle = '课后自测匹配';
+    else subtitle = '选项匹配';
+    
+    return `
+      <div class="p-3 hover:bg-surface-50 rounded-xl cursor-pointer transition-colors" onclick="closeSearch(); navigateTo('lesson', {level:'${r.level}', lessonId:'${r.lesson.id}'})">
+        <div class="flex items-center gap-2 mb-1">
+          <div class="w-6 h-6 ${levelData.bg} rounded-lg flex items-center justify-center text-white text-xs font-bold">${r.level}</div>
+          <div class="font-medium text-surface-900 text-sm">${highlightText(r.lesson.title)}</div>
+        </div>
+        <div class="text-xs text-surface-500 ml-8">${subtitle} · 第 ${r.lesson.num} 课</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ==================== 工具函数 ====================
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function escapeRegExp(string) {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  
+  const colors = {
+    success: 'bg-brand-600 text-white',
+    info: 'bg-surface-800 text-white',
+    error: 'bg-red-500 text-white'
+  };
+  
+  toast.className = `toast ${colors[type]} px-6 py-3 rounded-2xl shadow-2xl text-sm font-medium mb-3`;
+  toast.textContent = message;
+  
+  container.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.classList.add('hiding');
+    setTimeout(() => toast.remove(), 300);
+  }, 2500);
+}
+
+function spawnConfetti() {
+  const colors = ['#10b981', '#34d399', '#fbbf24', '#f59e0b', '#60a5fa', '#a78bfa'];
+  for (let i = 0; i < 30; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.width = (6 + Math.random() * 8) + 'px';
+    piece.style.height = (6 + Math.random() * 8) + 'px';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+    piece.style.animationDelay = (Math.random() * 0.5) + 's';
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 4000);
+  }
+}
+
+// ==================== 初始化 ====================
+document.addEventListener('DOMContentLoaded', () => {
+  AppState.init();
+  renderPage('overview');
+  updateNotesBadge();
+  updateCheckinUI();
+  updateSidebarProgress();
+  
+  // 搜索模态框 ESC 关闭
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSearch();
+  });
+  
+  // 窗口大小变化时处理侧边栏
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 768) {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebar-overlay').classList.add('hidden');
+    }
+  });
+});
+</script>
+</body>
+</html>
